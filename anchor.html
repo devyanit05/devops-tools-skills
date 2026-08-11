@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anchor — Full Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<style>
+  :root{
+    --bg:#0F1B1E; --surface:#16262A; --surface-2:#1D2E32;
+    --text:#E8EDE9; --text-muted:#8FA39D;
+    --accent:#E3A857; --accent-dim:#6B5636;
+    --line:rgba(232,237,233,0.10);
+    --c-concept:#7EA6C9; --c-lab:#8FBF8B; --c-practice:#E3A857;
+    --c-interview:#C98FBF; --c-project:#E36F57; --c-baseline:#8FA39D;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse 1100px 500px at 50% -10%, #1A2C30 0%, var(--bg) 55%);
+    color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; padding:32px 14px 70px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--text-muted);text-transform:uppercase;text-align:center;margin-bottom:16px;}
+
+  .statbar{display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;}
+  .stat{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:8px 16px; text-align:center; min-width:88px;}
+  .stat .num{font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--accent);font-weight:500;}
+  .stat .lbl{font-size:9.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
+
+  .badgeshelf{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;min-height:24px;}
+  .badge-pill{font-size:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--text-muted);}
+
+  .progress-outer{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;height:8px;overflow:hidden;margin-bottom:6px;}
+  .progress-inner{background:var(--accent);height:100%;width:0%;transition:width .4s ease;}
+  .progress-label{text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:24px;}
+
+  .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;font-size:11px;color:var(--text-muted);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .swatch{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  thead th{
+    position:sticky; top:0; background:var(--surface-2); z-index:2;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--text-muted); text-align:left; padding:10px 12px; border-bottom:1px solid var(--line);
+  }
+  th.center, td.center{text-align:center;}
+  tbody tr.day-row{border-bottom:1px solid var(--line);}
+  tbody tr.day-row:hover{background:rgba(232,237,233,0.03);}
+  tbody tr.day-row.done{opacity:0.55;}
+  tbody tr.day-row.current{background:rgba(227,168,87,0.07); box-shadow:inset 3px 0 0 var(--accent);}
+  td{padding:10px 12px; font-size:13px; vertical-align:top;}
+  .grp-row td{
+    background:var(--surface-2);
+    font-family:'Fraunces',serif; font-weight:600; font-size:14px;
+    color:var(--accent); padding:12px 14px;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .grp-sub{font-family:'Inter',sans-serif;font-weight:400;font-size:11.5px;color:var(--text-muted);margin-left:8px;}
+  .daynum{font-family:'JetBrains Mono',monospace;color:var(--text-muted);font-size:12px;}
+  .type-pill{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.05em;
+    text-transform:uppercase; padding:3px 8px; border-radius:999px; border:1px solid currentColor; white-space:nowrap;
+  }
+  .task-cell{max-width:340px; line-height:1.45;}
+  .today-tag{font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--accent); margin-left:6px;}
+  .resource-cell{color:var(--text-muted); font-size:12px; max-width:220px; line-height:1.4;}
+  .chk{
+    appearance:none; width:20px; height:20px; border-radius:6px; border:1.5px solid var(--accent-dim);
+    background:transparent; cursor:pointer; position:relative; flex-shrink:0;
+  }
+  .chk:checked{background:var(--accent); border-color:var(--accent);}
+  .chk:checked::after{
+    content:''; position:absolute; left:6px; top:2px; width:5px; height:10px;
+    border:solid #20160A; border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+
+  .sidequest{font-size:12px;color:var(--text-muted);text-align:center;margin:22px 0 8px;padding:10px 16px;border:1px dashed var(--line);border-radius:10px;}
+  .sidequest b{color:var(--accent-dim);}
+  .why{text-align:center;font-size:12px;color:var(--text-muted);font-style:italic;margin:16px 0 6px;}
+  footer{text-align:center;margin-top:20px;}
+  .reset{background:none;border:none;color:var(--text-muted);font-size:11px;text-decoration:underline;cursor:pointer;opacity:.6;}
+  .reset:hover{opacity:1;}
+
+  @media (max-width: 640px){
+    .resource-cell{display:none;}
+    thead th:nth-child(4){display:none;}
+    .task-cell{max-width:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">the whole plan, at a glance</div>
+
+  <div class="statbar">
+    <div class="stat"><div class="num" id="xpStat">0</div><div class="lbl">XP</div></div>
+    <div class="stat"><div class="num" id="levelStat">Clean Slate</div><div class="lbl">Level</div></div>
+    <div class="stat"><div class="num" id="streakStat">0🔥</div><div class="lbl">Streak</div></div>
+  </div>
+  <div class="badgeshelf" id="badgeShelf"></div>
+  <div class="progress-outer"><div class="progress-inner" id="progBar"></div></div>
+  <div class="progress-label" id="progLabel">0 / 85 days</div>
+
+  <div class="legend">
+    <span><span class="swatch" style="background:var(--c-concept)"></span>Concept</span>
+    <span><span class="swatch" style="background:var(--c-lab)"></span>Hands-on Lab</span>
+    <span><span class="swatch" style="background:var(--c-practice)"></span>Practice</span>
+    <span><span class="swatch" style="background:var(--c-interview)"></span>Interview</span>
+    <span><span class="swatch" style="background:var(--c-project)"></span>Project+Revision</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:52px;">Day</th>
+        <th style="width:110px;">Type</th>
+        <th>Task</th>
+        <th>Resource</th>
+        <th class="center" style="width:46px;">✓</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <p class="sidequest"><b>Optional side quest</b> — 1–2 easy Python problems a week on HackerRank or LeetCode, just to keep DSA warm. Doesn't block anything.</p>
+  <p class="why">Check things off in any order you like — the highlighted row is just a suggestion for "next up," not a lock.</p>
+
+  <footer><button class="reset" id="resetBtn">reset progress</button></footer>
+</div>
+
+<script>
+const TYPE_META = {
+  concept:{label:'Concept', color:'var(--c-concept)', xp:10},
+  lab:{label:'Hands-on Lab', color:'var(--c-lab)', xp:20},
+  practice:{label:'Practice', color:'var(--c-practice)', xp:15},
+  interview:{label:'Interview', color:'var(--c-interview)', xp:15},
+  project:{label:'Project+Revision', color:'var(--c-project)', xp:35},
+  baseline:{label:'Baseline', color:'var(--c-baseline)', xp:10}
+};
+
+const weeksMeta = [
+  {n:1, phase:"Phase 1 — Delivery & automation foundations", topic:"CI/CD engineering"},
+  {n:2, phase:"Phase 1 — Delivery & automation foundations", topic:"Infrastructure & AWS automation"},
+  {n:3, phase:"Phase 1 — Delivery & automation foundations", topic:"Reliability & observability"},
+  {n:4, phase:"Phase 2 — Quality engineering at scale", topic:"Test automation architecture"},
+  {n:5, phase:"Phase 2 — Quality engineering at scale", topic:"Continuous testing"},
+  {n:6, phase:"Phase 2 — Quality engineering at scale", topic:"AI-assisted quality & operations"},
+  {n:7, phase:"Phase 3 — Containers & Kubernetes operations", topic:"Production containers"},
+  {n:8, phase:"Phase 3 — Containers & Kubernetes operations", topic:"Kubernetes fundamentals"},
+  {n:9, phase:"Phase 3 — Containers & Kubernetes operations", topic:"Kubernetes reliability"},
+  {n:10, phase:"Phase 4 — AWS DevOps & interview integration", topic:"AWS delivery systems"},
+  {n:11, phase:"Phase 4 — AWS DevOps & interview integration", topic:"Resilience & operational excellence"},
+  {n:12, phase:"Phase 4 — AWS DevOps & interview integration", topic:"Senior interview readiness"}
+];
+
+const weekDays = {
+1:[
+ {type:'concept',t:"What a CI/CD pipeline actually is — stages, artifacts, and why each exists.",r:"Jenkins.io 'Pipeline' docs + Fowler's 'Continuous Integration' article"},
+ {type:'concept',t:"Quality gates, approvals, and secrets management — the guardrails of a pipeline.",r:"Jenkins Credentials plugin docs"},
+ {type:'lab',t:"Write a basic declarative Jenkinsfile: build → test → deploy stages, on a sample repo.",r:"jenkins.io/doc/pipeline/tour/getting-started"},
+ {type:'lab',t:"Make it reusable — pull repeated stages into a shared library or parameterized job.",r:"Jenkins Shared Libraries docs"},
+ {type:'practice',t:"Diagnose 3 flaky-pipeline scenarios (timeout, race condition, bad test isolation) out loud.",r:"KodeKloud Jenkins troubleshooting labs"},
+ {type:'interview',t:"Record yourself, 2 min: 'Walk me through a CI/CD pipeline you've built and one trade-off you made.'",r:"—"},
+ {type:'project',t:"Push your Jenkinsfile + a short README to a new 'devops-portfolio' GitHub repo. Recap: Week 1 in your own words.",r:"github.com (new repo)"}
+],
+2:[
+ {type:'concept',t:"Infrastructure as Code core ideas: state, modules, drift.",r:"developer.hashicorp.com/terraform — Core Concepts"},
+ {type:'concept',t:"AWS building blocks: IAM, VPC networking, EC2 compute, S3 storage — how they fit together.",r:"AWS Skill Builder — 'Cloud Practitioner Essentials' (free)"},
+ {type:'lab',t:"Write your first Terraform config: provision a simple EC2 instance + security group.",r:"HashiCorp Learn — 'Build Infrastructure' tutorial"},
+ {type:'lab',t:"Add a module, then simulate a safe change (plan before apply).",r:"Terraform 'Modules' docs"},
+ {type:'practice',t:"Compare rolling, blue-green, and canary deployments — write one paragraph on when you'd use each.",r:"AWS 'Deployment strategies' blog/whitepaper"},
+ {type:'interview',t:"Answer aloud: 'How would you change production infrastructure safely, with no downtime?'",r:"—"},
+ {type:'project',t:"Add your Terraform + EC2 setup to the portfolio repo, with your deployment-strategy notes. Recap: Week 2.",r:"github.com"}
+],
+3:[
+ {type:'concept',t:"Logs vs metrics vs traces — what each tells you, and when to reach for which.",r:"Grafana 'Observability 101' blog series"},
+ {type:'concept',t:"SLIs, SLOs, and what makes an alert good vs noisy.",r:"Google SRE Book — 'Service Level Objectives' chapter (free online)"},
+ {type:'lab',t:"Spin up Prometheus + Grafana locally with Docker Compose, wire up one dashboard.",r:"Prometheus 'Getting Started' + Grafana Docker quickstart"},
+ {type:'lab',t:"Simulate a failure (kill a container / break a config) and diagnose it from logs/metrics alone.",r:"your own Docker Compose sandbox"},
+ {type:'practice',t:"Write a rollback plan for a failed deployment — what triggers it, what it actually does.",r:"—"},
+ {type:'interview',t:"STAR-format: 'Tell me about diagnosing an incident under pressure.'",r:"—"},
+ {type:'project',t:"Add your Grafana dashboard + notes to the portfolio repo. Recap: end of Phase 1 — a full CI/CD+infra+observability slice. 🎉",r:"github.com"}
+],
+4:[
+ {type:'concept',t:"Test pyramid vs testing trophy — where unit / API / UI / contract tests each belong.",r:"Kent C. Dodds 'Write tests. Not too many. Mostly integration.'"},
+ {type:'concept',t:"Pytest fixtures, test isolation, and why parallel runs break without them.",r:"Real Python — 'Pytest fixtures' guide"},
+ {type:'lab',t:"Set up a small Playwright + pytest project with one shared fixture (e.g. an API client).",r:"playwright.dev/python — Getting Started"},
+ {type:'lab',t:"Add one contract test between two mock services.",r:"pact.io — 'Getting started with Pact'"},
+ {type:'practice',t:"Take a flaky test you've seen — list 3 root causes and fixes. Side-quest: 1 easy HackerRank/LeetCode Python problem.",r:"hackerrank.com/domains/python · leetcode.com"},
+ {type:'interview',t:"Answer aloud: 'How do you decide what NOT to automate?'",r:"—"},
+ {type:'project',t:"Push your Playwright+pytest starter project to GitHub. Recap: Week 4 terms.",r:"github.com"}
+],
+5:[
+ {type:'concept',t:"Risk-based test selection — running what matters, not everything, every time.",r:"Google Testing Blog — 'Just Say No to More End-to-End Tests'"},
+ {type:'concept',t:"Where performance, security, and accessibility checks actually belong in a pipeline.",r:"OWASP DevSecOps guideline (owasp.org)"},
+ {type:'lab',t:"Run a basic load test with k6 against a sample endpoint.",r:"grafana.com/docs/k6 — Getting Started"},
+ {type:'lab',t:"Run a basic OWASP ZAP baseline scan against a test app.",r:"OWASP ZAP 'Getting Started' guide"},
+ {type:'practice',t:"Triage 3 sample failure logs: real bug, flaky test, or environment issue?",r:"—"},
+ {type:'interview',t:"Record yourself explaining release risk to a non-technical stakeholder, under 90 seconds.",r:"—"},
+ {type:'project',t:"Add your k6 + ZAP scripts to the portfolio repo. Recap: Week 5.",r:"github.com"}
+],
+6:[
+ {type:'concept',t:"Where AI genuinely helps in QA/DevOps (test ideas, runbooks, log triage) — and where it doesn't.",r:"—"},
+ {type:'concept',t:"Prompt design basics: context, constraints, and evaluating output before trusting it.",r:"Anthropic 'Prompt engineering overview' docs"},
+ {type:'lab',t:"Use an LLM to draft a test plan or pytest skeleton for a small feature — then review/fix it by hand.",r:"build on what you already did with ATIE"},
+ {type:'lab',t:"Build a tiny AI-assisted script: feed a Jenkins failure log to an LLM, have it suggest likely causes, with a human-verification step before anything acts.",r:"—"},
+ {type:'practice',t:"List 3 ways an AI-assisted tool could leak a secret or run an unsafe command — and your guardrail for each.",r:"—"},
+ {type:'interview',t:"Answer aloud: 'Tell me about ATIE — what it does, and how you keep it safe.'",r:"—"},
+ {type:'project',t:"Document your AI-assisted script + safety checks in the portfolio repo. Recap: end of Phase 2! 🎉",r:"github.com"}
+],
+7:[
+ {type:'concept',t:"Docker image layers, caching, and why size/security matter in production.",r:"docker.com — 'Best practices for writing Dockerfiles'"},
+ {type:'concept',t:"Multi-stage builds and basic supply-chain hygiene (base image trust, scanning).",r:"Docker docs — 'Multi-stage builds'"},
+ {type:'lab',t:"Write a multi-stage Dockerfile for a small app, optimized for image size.",r:"Docker official multi-stage build tutorial"},
+ {type:'lab',t:"Run your test suite *inside* a container as a build step.",r:"—"},
+ {type:'practice',t:"Debug a broken container (bad networking / missing env var) in a sandbox.",r:"labs.play-with-docker.com"},
+ {type:'interview',t:"Answer aloud: 'Walk me through debugging a container that won't start.'",r:"—"},
+ {type:'project',t:"Add your multi-stage Dockerfile to the portfolio repo. Recap: Week 7.",r:"github.com"}
+],
+8:[
+ {type:'concept',t:"Pods, Deployments, Services — the basic Kubernetes building blocks.",r:"kubernetes.io — 'Concepts' section"},
+ {type:'concept',t:"ConfigMaps, Secrets, liveness/readiness probes, resource requests/limits.",r:"kubernetes.io docs"},
+ {type:'lab',t:"Deploy a small app to a local cluster (kind/minikube) with a Deployment + Service.",r:"killercoda.com 'Kubernetes Playground'"},
+ {type:'lab',t:"Add liveness/readiness probes + resource limits, then watch it self-heal when you break it.",r:"—"},
+ {type:'practice',t:"Diagnose 3 common failures — CrashLoopBackOff, ImagePullBackOff, pending pod — via kubectl describe/logs.",r:"killercoda.com scenario sets"},
+ {type:'interview',t:"Answer aloud: 'A pod is stuck in CrashLoopBackOff — walk me through your debugging steps.'",r:"—"},
+ {type:'project',t:"Push your K8s manifests to the portfolio repo. Recap: Week 8.",r:"github.com"}
+],
+9:[
+ {type:'concept',t:"Rolling updates, rollbacks, and horizontal pod autoscaling.",r:"kubernetes.io docs"},
+ {type:'concept',t:"RBAC basics and network policies — who/what can talk to what.",r:"kubernetes.io — 'RBAC' + 'Network Policies'"},
+ {type:'lab',t:"Practice a rolling update and a rollback on your Week 8 deployment.",r:"—"},
+ {type:'lab',t:"Time yourself on 2-3 CKA-style kubectl tasks — practice only, no exam pressure.",r:"killer.sh free CKA simulator · killercoda.com"},
+ {type:'practice',t:"Set up basic RBAC for a namespace — one role, one binding.",r:"—"},
+ {type:'interview',t:"Timed challenge: explain a hypothetical K8s incident and your recovery steps in 3 minutes.",r:"—"},
+ {type:'project',t:"Update the portfolio repo's K8s docs with your RBAC + autoscaling notes. Recap: end of Phase 3! 🎉",r:"github.com"}
+],
+10:[
+ {type:'concept',t:"AWS deployment orchestration patterns and multi-account governance basics.",r:"AWS Skill Builder — DevOps learning path"},
+ {type:'concept',t:"Secure automation: credential handling, artifact integrity, audit trails (CloudTrail).",r:"AWS docs — CloudTrail overview"},
+ {type:'lab',t:"Set up a CI pipeline that deploys to AWS using short-lived OIDC credentials, not static keys.",r:"AWS docs — 'GitHub Actions OIDC'"},
+ {type:'lab',t:"Add artifact signing/checksums to your pipeline output.",r:"—"},
+ {type:'practice',t:"Work through 3 AWS DevOps Professional-style scenario questions (multi-account, governance).",r:"AWS Skill Builder practice questions (free tier)"},
+ {type:'interview',t:"Answer aloud: 'How do you keep deployment credentials safe in a pipeline?'",r:"—"},
+ {type:'project',t:"Document your OIDC-based deploy setup in the portfolio repo. Recap: Week 10.",r:"github.com"}
+],
+11:[
+ {type:'concept',t:"Event-driven auto-remediation basics and backup/recovery fundamentals.",r:"—"},
+ {type:'concept',t:"Cost awareness in infra decisions — the trade-offs behind 'just autoscale it'.",r:"AWS Well-Architected — 'Cost Optimization' pillar"},
+ {type:'lab',t:"Design an auto-remediation flow (on paper/diagram) for one failure mode in your capstone app.",r:"—"},
+ {type:'lab',t:"Write a basic backup/restore script, or document a backup strategy for your capstone's data.",r:"—"},
+ {type:'practice',t:"Timed scenario: diagnose a multi-service failure (symptoms across app + pipeline + infra) in 15 minutes.",r:"—"},
+ {type:'interview',t:"Answer aloud: 'Tell me about a time you balanced reliability against cost.'",r:"—"},
+ {type:'project',t:"Add your remediation/backup design to the portfolio repo. Recap: Week 11.",r:"github.com"}
+],
+12:[
+ {type:'concept',t:"System design warm-up: design a CI/CD system for a hypothetical mid-size team, out loud or on paper.",r:"—"},
+ {type:'concept',t:"SDET strategy round practice: 'How would you build a test strategy for a new microservice from scratch?'",r:"—"},
+ {type:'lab',t:"Mixed scenario drill: one AWS, one Docker, one K8s question, timed 10 min each.",r:"—"},
+ {type:'lab',t:"Write out 3 STAR stories from your real work (AWS module migration testing, log analysis, etc.).",r:"—"},
+ {type:'practice',t:"Stakeholder role-play: explain a technical decision to a 'non-technical manager' in plain English, 2 minutes.",r:"—"},
+ {type:'interview',t:"Full mock interview: pick 3 questions across DevOps/QA/behavioral, answer cold, no notes.",r:"—"},
+ {type:'project',t:"Present your capstone end-to-end — architecture, failure recovery, one AI-assisted feature. Graduation day. 🎓🎉",r:"github.com — final portfolio repo"}
+]
+};
+
+const days = [];
+days.push({week:0, phaseLine:"Phase 0 — Baseline", type:'baseline', t:"A light, no-pressure look at where you actually stand — a few questions, no scoring, no prep needed.", r:"just you and me, talking it through", isWeekEnd:true});
+weeksMeta.forEach(w=>{
+  weekDays[w.n].forEach((d,i)=>{
+    days.push({week:w.n, phaseLine:`${w.phase}`, weekTitle:`Week ${w.n} — ${w.topic}`, type:d.type, t:d.t, r:d.r, isWeekEnd:(i===6), isWeekStart:(i===0)});
+  });
+});
+const TOTAL = days.length;
+
+const LEVELS = [
+  {xp:0,title:"Clean Slate"},{xp:150,title:"Pipeline Rookie"},{xp:300,title:"Container Cadet"},
+  {xp:450,title:"Jenkins Journeyman"},{xp:600,title:"Cluster Wrangler"},{xp:750,title:"Terraform Tactician"},
+  {xp:900,title:"Observability Operative"},{xp:1050,title:"AI-Ops Apprentice"},{xp:1200,title:"Kubernetes Commander"},
+  {xp:1350,title:"AWS Architect-in-Training"},{xp:1500,title:"Senior-Ready"}
+];
+function levelFor(xp){ let cur=LEVELS[0]; for(const l of LEVELS){ if(xp>=l.xp) cur=l; } return cur; }
+
+let completedDates = {}; // dayIndex -> 'YYYY-MM-DD'
+let longestStreak = 0;
+let badges = [];
+
+async function loadState(){
+  try{
+    const r = await window.storage.get('anchor:table_state');
+    if(r && r.value){
+      const parsed = JSON.parse(r.value);
+      completedDates = parsed.completedDates || {};
+      longestStreak = parsed.longestStreak || 0;
+      badges = parsed.badges || [];
+    }
+  }catch(e){}
+  render();
+}
+async function saveState(){
+  try{ await window.storage.set('anchor:table_state', JSON.stringify({completedDates, longestStreak, badges})); }catch(e){ console.error(e); }
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function computeStreak(){
+  const dateSet = new Set(Object.values(completedDates));
+  let streak = 0;
+  let cursor = new Date();
+  while(true){
+    const ds = cursor.toISOString().slice(0,10);
+    if(dateSet.has(ds)){ streak++; cursor.setDate(cursor.getDate()-1); }
+    else break;
+  }
+  longestStreak = Math.max(longestStreak, streak);
+  return streak;
+}
+
+function fireConfetti(big){
+  if(typeof confetti !== 'function') return;
+  confetti({particleCount: big?140:60, spread: big?90:60, origin:{y:0.6}, colors:['#E3A857','#8FBF8B','#7EA6C9','#C98FBF']});
+}
+
+function recomputeBadges(completedIdx){
+  const newBadges = [];
+  if(completedIdx.has(0)) newBadges.push('first-step');
+  // find index of last day of each week
+  let idx=1;
+  const weekEndIdx = {};
+  weeksMeta.forEach(w=>{ idx += 6; weekEndIdx[w.n]=idx; idx+=1; });
+  if(completedIdx.has(weekEndIdx[3])) newBadges.push('phase1');
+  if(completedIdx.has(weekEndIdx[6])) newBadges.push('phase2');
+  if(completedIdx.has(weekEndIdx[9])) newBadges.push('phase3');
+  if(completedIdx.has(weekEndIdx[12])) newBadges.push('phase4');
+  if(completedIdx.size >= Math.floor(TOTAL/2)) newBadges.push('halfway');
+  const streak = computeStreak();
+  [3,7,14,30].forEach(n=>{ if(longestStreak>=n) newBadges.push('streak'+n); });
+  return newBadges;
+}
+
+function toggleDay(i){
+  const wasCompleted = !!completedDates[i];
+  const beforeXp = totalXp();
+  const beforeBadges = new Set(badges);
+
+  if(wasCompleted){ delete completedDates[i]; }
+  else{ completedDates[i] = todayStr(); }
+
+  const completedIdx = new Set(Object.keys(completedDates).map(Number));
+  badges = recomputeBadges(completedIdx);
+  saveState();
+  render();
+
+  const afterXp = totalXp();
+  const newlyUnlocked = badges.some(b=>!beforeBadges.has(b));
+  const leveledUp = levelFor(beforeXp).title !== levelFor(afterXp).title;
+  if(!wasCompleted && (newlyUnlocked || leveledUp)){
+    fireConfetti(newlyUnlocked);
+  }
+}
+
+function totalXp(){
+  return Object.keys(completedDates).reduce((sum,idxStr)=>{
+    const d = days[Number(idxStr)];
+    return sum + (TYPE_META[d.type]?.xp || 0);
+  },0);
+}
+
+async function resetProgress(){
+  if(!confirm('Reset all progress?')) return;
+  completedDates = {}; longestStreak = 0; badges = [];
+  await saveState();
+  render();
+}
+
+const badgeLabels = {'first-step':'🌱 First Step','phase1':'🛠️ Phase 1','phase2':'🧪 Phase 2','phase3':'☸️ Phase 3','phase4':'🎓 Capstone','streak3':'🔥 3-Day','streak7':'🔥 7-Day','streak14':'🔥 14-Day','streak30':'🔥 30-Day','halfway':'⭐ Halfway'};
+
+function render(){
+  const completedIdx = new Set(Object.keys(completedDates).map(Number));
+  const xp = totalXp();
+  const streak = computeStreak();
+
+  document.getElementById('xpStat').textContent = xp;
+  document.getElementById('levelStat').textContent = levelFor(xp).title;
+  document.getElementById('streakStat').textContent = streak + '🔥';
+  document.getElementById('badgeShelf').innerHTML = badges.map(b=>`<span class="badge-pill">${badgeLabels[b]||b}</span>`).join('');
+  document.getElementById('progBar').style.width = Math.round((completedIdx.size/TOTAL)*100) + '%';
+  document.getElementById('progLabel').textContent = `${completedIdx.size} / ${TOTAL} days`;
+
+  // current day = first not completed
+  let currentDay = TOTAL - 1;
+  for(let i=0;i<TOTAL;i++){ if(!completedIdx.has(i)){ currentDay = i; break; } }
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  days.forEach((d,i)=>{
+    if(i===0 || d.isWeekStart){
+      const grpTr = document.createElement('tr');
+      grpTr.className = 'grp-row';
+      const label = i===0 ? d.phaseLine : `${d.phaseLine}<span class="grp-sub">${d.weekTitle}</span>`;
+      grpTr.innerHTML = `<td colspan="5">${label}</td>`;
+      tbody.appendChild(grpTr);
+    }
+    const meta = TYPE_META[d.type];
+    const tr = document.createElement('tr');
+    tr.className = 'day-row' + (completedIdx.has(i)?' done':'') + (i===currentDay?' current':'');
+    tr.innerHTML = `
+      <td class="daynum">${i+1}${i===currentDay?'<div class="today-tag">next up</div>':''}</td>
+      <td><span class="type-pill" style="color:${meta.color}">${meta.label}</span></td>
+      <td class="task-cell">${d.t}</td>
+      <td class="resource-cell">${d.r && d.r!=='—' ? d.r : ''}</td>
+      <td class="center"><input type="checkbox" class="chk" data-idx="${i}" ${completedIdx.has(i)?'checked':''}></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.chk').forEach(cb=>{
+    cb.addEventListener('change', ()=> toggleDay(Number(cb.dataset.idx)));
+  });
+}
+
+document.getElementById('resetBtn').addEventListener('click', resetProgress);
+loadState();
+</script>
+</body>
+</html>
