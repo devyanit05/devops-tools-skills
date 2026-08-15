@@ -1,0 +1,49 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // TODO: checkout scm (look up "checkout scm" — one line)
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                // TODO: your build commands (sh ''' ... ''')
+                sh '''
+                    python -m pip install -r requirements.txt
+                    mkdir -p dist
+                    tar -czf dist/app-${BUILD_NUMBER}.tar.gz app requirements.txt
+                '''
+
+            }
+        }
+
+        stage('Test') {
+            steps {
+                // TODO: your test command
+                sh 'python -m pytest tests/ -v'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                // TODO: simulated deploy — copy/unpack to deploy/staging/
+            sh '''
+                mkdir -p deploy/staging
+                tar -xzf dist/app-${BUILD_NUMBER}.tar.gz -C deploy/staging
+                echo "Deployed build ${BUILD_NUMBER} to deploy/staging"
+                ls -R deploy/staging
+            '''
+            }
+        }
+    }
+
+    post {
+        always {
+            // TODO: optional — echo success/failure (archiveArtifacts can wait)
+        }
+    }
+}
