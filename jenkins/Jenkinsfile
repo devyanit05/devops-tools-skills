@@ -35,10 +35,10 @@ pipeline {
             }
             steps {
                 sh '''
-                    mkdir -p deploy/${DEPLOY_TARGET}
-                    tar -xzf dist/app-${BUILD_NUMBER}.tar.gz -C deploy/${DEPLOY_TARGET}
-                    echo "Deployed build ${BUILD_NUMBER} to deploy/${DEPLOY_TARGET}"
-                    ls -R deploy/${DEPLOY_TARGET}
+                    mkdir -p deploy/${params.DEPLOY_TARGET}
+                    tar -xzf dist/app-${BUILD_NUMBER}.tar.gz -C deploy/${params.DEPLOY_TARGET}
+                    echo "Deployed build ${BUILD_NUMBER} to deploy/${params.DEPLOY_TARGET}"
+                    ls -R deploy/${params.DEPLOY_TARGET}
                 '''
             }
         }
