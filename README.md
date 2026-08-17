@@ -1,6 +1,7 @@
 # devops-tools-skills
 
-Personal DevOps upskilling portfolio — part of the **Anchor** 12-week plan.  
+Production-inspired CI/CD platform using Jenkins, Docker, Kubernetes, Helm, SonarQube, Trivy, Prometheus, and Grafana.
+
 Week 1 focus: **CI/CD foundations with Jenkins**.
 
 GitHub: [devyanit05/devops-tools-skills](https://github.com/devyanit05/devops-tools-skills)
